@@ -1,0 +1,37 @@
+# R2 训练域 × 特征集：固定 LightGBM 保守参数 + 秩分位目标，比较在哪个训练域上训练、用哪套特征。
+# 评估口径不变：IC 与回测只在股票池样本上做。
+#   U1 仅股票池（约 10 万样本）    U2 放宽池（约 90 万）    U3 全市场（约 670 万，每 3 个交易日取 1 天，约 220 万）
+# U1 的两组已在 R0 做过（r0_lgbm_cons = U1×F158，r0_lgbm_cons_x = U1×F158X），这里补 U2 / U3。
+# 池内排名类上下文特征（F158X 的 P_RANK_*）按"当日训练域样本"计算；每日推理时会按同一训练域重算，口径一致。
+
+defaults:
+  round: R2
+  target: rank
+  seeds: [0]
+  topk: 10
+  model: &lgbm
+    class: lgbm
+    num_boost_round: 2000
+    early_stopping_rounds: 100
+    params: {learning_rate: 0.02, num_leaves: 15, max_depth: 5, min_data_in_leaf: 100, feature_fraction: 0.7,
+             bagging_fraction: 0.8, bagging_freq: 1, lambda_l1: 1.0, lambda_l2: 10.0}
+
+experiments:
+  - name: r2_u2_f158
+    universe: u2
+    feature_set: f158
+    note: "放宽池 + Alpha158"
+  - name: r2_u2_f158x
+    universe: u2
+    feature_set: f158x
+    note: "放宽池 + Alpha158 + 上下文特征"
+  - name: r2_u3_f158
+    universe: u3
+    feature_set: f158
+    day_step: 3
+    note: "全市场 + Alpha158（每 3 个交易日取 1 天）"
+  - name: r2_u3_f158x
+    universe: u3
+    feature_set: f158x
+    day_step: 3
+    note: "全市场 + Alpha158 + 上下文特征（每 3 个交易日取 1 天）"

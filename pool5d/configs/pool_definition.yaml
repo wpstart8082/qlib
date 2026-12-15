@@ -1,0 +1,31 @@
+# 股票池唯一定义。建池、回测、每日推理三处共用，改动请同步文档 docs/01_数据与股票池.md。
+#
+# 口径（已与需求方确认）：
+#   区间涨跌幅 = N 日累计涨跌幅（close_T / close_{T-N} - 1）
+#   突破 N 日均线 = 收盘价 > 最近 N 个交易日收盘均值
+#   市值 = 流通市值
+# 所有窗口都按"个股自身有成交的交易日"计，停牌日跳过。
+
+signal_time: close          # T 日收盘后判定
+
+ma_window: 60               # 收盘价站上 N 日均线
+
+pct_chg_min: 0.03           # 当日涨幅，严格大于
+pct_chg_max: 0.09           # 当日涨幅，严格小于
+
+ret_n1: 5                   # 5 日区间涨跌幅
+ret_n1_min: 0.0
+ret_n1_max: 0.12
+
+ret_n2: 3                   # 3 日区间涨跌幅
+ret_n2_min: 0.005
+ret_n2_max: 0.12
+
+amount_window: 20           # N 日日均成交额
+amount_min: 2.0e+8          # 元（数据集 $amount 为未复权真实成交额）
+
+circ_mv_min: 3.0e+9         # 流通市值，元（Tushare circ_mv 原单位为万元）
+
+exclude_st: true            # 非 ST
+min_listed_days: 60         # 上市满 N 个交易日（隐含条件：保证 MA60 可算）
+include_bj: false           # 默认剔除北交所

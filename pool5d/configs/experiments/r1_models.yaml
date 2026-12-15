@@ -1,0 +1,33 @@
+# R1 模型族（一）：固定 训练域 U1 + 特征 F158，比较 XGBoost / CatBoost / MLP。
+# LightGBM 的对照用 R0 的 r0_lgbm_cons（同训练域、同特征、同评估策略）。
+# 序列模型（ALSTM / GRU）在 r1_seq.yaml 里单独跑（CPU 上耗时，限时 3 小时）。
+# 门槛：选出前 2 个模型族进入 R2/R3。
+
+defaults:
+  round: R1
+  universe: u1
+  feature_set: f158
+  target: rank
+  seeds: [0]
+  topk: 10
+
+experiments:
+  - name: r1_xgb
+    model:
+      class: xgb
+      num_boost_round: 2000
+      early_stopping_rounds: 100
+      params: {eta: 0.02, max_depth: 4, subsample: 0.8, colsample_bytree: 0.7, min_child_weight: 20,
+               lambda: 10.0, alpha: 1.0}
+    note: "XGBoost(hist)，保守参数"
+  - name: r1_catboost
+    model:
+      class: catboost
+      num_boost_round: 2000
+      early_stopping_rounds: 100
+      params: {learning_rate: 0.03, depth: 4, l2_leaf_reg: 10.0}
+    note: "CatBoost(CPU)，保守参数"
+  - name: r1_mlp
+    model:
+      class: mlp
+    note: "MLP，qlib benchmarks/MLP 默认结构（隐层 256）与超参"

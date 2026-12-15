@@ -52,3 +52,14 @@ node_modules/
 ./pretrain
 .idea/
 .aider*
+
+# local market data extracted from TradingAgents-CN MongoDB
+data/
+scripts/mongo_to_qlib/__pycache__/
+
+# pool5d 运行产物：实验台账、样本外分数、基准、报告、超参搜索记录、生产模型包
+pool5d/outputs/
+
+# pool5d 评分服务的运行时状态：SQLite（密钥哈希、运行时配置、请求日志）与日志文件；data/ 已由上面的 data/ 规则覆盖
+pool5d/pool5d_service/instance/
+pool5d/pool5d_service/logs/

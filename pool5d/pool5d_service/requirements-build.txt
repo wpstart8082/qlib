@@ -1,0 +1,6 @@
+# 编译 pyqlib（Cython 扩展）需要的构建依赖。版本与宿主机一致：同一版 Cython、同一版 numpy 头文件编出来的
+# rolling / expanding 扩展，与宿主机训练时用的是同一套代码路径。
+setuptools==84.2.1
+setuptools-scm==10.3.4
+Cython==3.3.2
+numpy==2.5.5

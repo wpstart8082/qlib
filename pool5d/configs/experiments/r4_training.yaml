@@ -1,0 +1,51 @@
+# R4（二）训练方式：在 R2 选定的训练域与特征集上（U2 + F158X，LightGBM 保守参数），逐项比较训练配方。
+# 评估口径不变；每项只改一个因素，与 r2_u2_f158x（秩分位目标、扩张窗口、每 63 个交易日重训、不加权、单种子）对比。
+#   seeds     3 个种子各自的分数 + 种子集成（台账里 seed=-1 的那一行）
+#   rz        稳健 z 分数标签（两端样本的标签差距更大）        sign      是否高于当日截面中位数（二分类）
+#   topw      标签在当日截面越靠前权重越大（1 → 3）             recent    越近的样本权重越大（最旧 1、最新 2）
+#   roll5     只用最近 5 年训练（滚动窗口）                     step21    每 21 个交易日重训一次（约月度）
+#   xgb       XGBoost 保守参数（第二个模型族）
+# 单种子实验只用于初筛（10 只持仓的回测噪声大），入选的配方再用 3 个种子复核。
+
+defaults:
+  round: R4
+  universe: u2
+  feature_set: f158x
+  seeds: [0]
+  topk: 10
+  model: &lgbm
+    class: lgbm
+    num_boost_round: 2000
+    early_stopping_rounds: 100
+    params: {learning_rate: 0.02, num_leaves: 15, max_depth: 5, min_data_in_leaf: 100, feature_fraction: 0.7,
+             bagging_fraction: 0.8, bagging_freq: 1, lambda_l1: 1.0, lambda_l2: 10.0}
+
+experiments:
+  - name: r4_b_seeds
+    seeds: [0, 1, 2]
+    note: "3 个种子 + 种子集成（台账 seed=-1 行）"
+  - name: r4_b_xgb
+    model:
+      class: xgb
+      num_boost_round: 2000
+      early_stopping_rounds: 100
+      params: {eta: 0.02, max_depth: 4, subsample: 0.8, colsample_bytree: 0.7, min_child_weight: 20, lambda: 10, alpha: 1}
+    note: "XGBoost 保守参数（第二个模型族）"
+  - name: r4_b_rz
+    target: rz
+    note: "稳健 z 分数标签（中位数 / MAD，截断 ±3）"
+  - name: r4_b_topw
+    sample_weight: top
+    note: "头部加权：标签在当日截面越靠前权重越大（1 → 3）"
+  - name: r4_b_recent
+    sample_weight: recent
+    note: "近期样本加权（最旧 1、最新 2）"
+  - name: r4_b_roll5
+    rolling_years: 5
+    note: "滚动窗口：只用最近 5 年训练"
+  - name: r4_b_step21
+    step_days: 21
+    note: "每 21 个交易日重训（约月度）"
+  - name: r4_b_sign
+    target: sign
+    note: "是否高于当日截面中位数（二分类）"

@@ -1,0 +1,43 @@
+# R3 各模型族的最终候选：按预先登记的规则（V1 搜索 IC 与 V2 复核集成 IC 的平均）从复核结果里选出。
+# 用法：python -m pool5d run configs/experiments/r3_family.yaml --only r3f_lgbm_t013 --periods V1,V2 --workers 3 --n-jobs 2
+defaults:
+  round: R3
+  universe: u2
+  feature_set: f158x
+  target: rank
+  seeds:
+  - 0
+  - 1
+  - 2
+  topk: 10
+experiments:
+- name: r3f_lgbm_t013
+  model:
+    class: lgbm
+    num_boost_round: 3000
+    early_stopping_rounds: 100
+    params:
+      bagging_fraction: 0.976214
+      feature_fraction: 0.529585
+      lambda_l1: 0.0325716
+      lambda_l2: 0.532773
+      learning_rate: 0.0511395
+      max_depth: 5
+      min_data_in_leaf: 26
+      num_leaves: 43
+      bagging_freq: 1
+  note: LightGBM 族最终候选：V1 搜索 IC 0.1137（第 4），V2 复核集成 IC 0.1966（第 1），综合 0.1551（第 1）
+- name: r3f_xgb_t028
+  model:
+    class: xgb
+    num_boost_round: 3000
+    early_stopping_rounds: 100
+    params:
+      alpha: 0.235081
+      colsample_bytree: 0.825071
+      eta: 0.0182502
+      lambda: 5.89738
+      max_depth: 3
+      min_child_weight: 197.198
+      subsample: 0.681076
+  note: XGBoost 族最终候选：V1 搜索 IC 0.1192（第 1），V2 复核集成 IC 0.1933（族内第 1），综合 0.1562（第 1）

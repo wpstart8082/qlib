@@ -1,0 +1,21 @@
+# R1 模型族（二）：序列模型 ALSTM / GRU，固定 训练域 U1，特征只用 20 个精选价格/量能特征 × 20 日窗口
+# （与 qlib examples/benchmarks 的 ALSTM / GRU Alpha158 配置一致，见 features.SEQ_FEATURES）。
+# 门槛：与 R0 的 r0_lgbm_cons（同训练域、同评估策略）比较；CPU 上限时 3 小时，不占优则放弃。
+
+defaults:
+  round: R1
+  universe: u1
+  feature_set: f158
+  target: rank
+  seeds: [0]
+  topk: 10
+
+experiments:
+  - name: r1_alstm
+    model:
+      class: alstm
+    note: "ALSTM(GRU 64×2 + 注意力)，20 特征 × 20 日窗口，qlib benchmarks/ALSTM 默认超参"
+  - name: r1_gru
+    model:
+      class: gru
+    note: "GRU(64×2)，20 特征 × 20 日窗口，qlib benchmarks/GRU 默认超参"

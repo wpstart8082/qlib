@@ -1,0 +1,63 @@
+# R0 基准：规则基线、完美预见、线性模型、LightGBM（Qlib 基准参数 / 保守参数）。
+# 目的：端到端跑通 + 建立对照表。门槛：LightGBM 的 Rank IC > 0 且在 V1 跑赢等权股票池。
+# 评估时固定"持有 5 日、持仓 10 只、成本 1 倍"；训练域 U1（仅股票池），特征 F158（R2 再比较 F158X）。
+
+defaults:
+  round: R0
+  universe: u1
+  feature_set: f158
+  target: rank
+  seeds: [0]
+  topk: 10
+
+experiments:
+  # ---- 规则基线：不做任何训练，直接用池内某个特征（或其相反数）排序
+  - name: r0_rule_lowret5      # 买 5 日涨幅最小的（池内"涨得少的"）
+    score_expr: "-X_RET5"
+    feature_set: f158x         # X_RET5 是上下文特征
+    note: "规则：5 日涨幅从小到大"
+  - name: r0_rule_highvr       # 买量比最大的
+    score_expr: "X_VR"
+    feature_set: f158x
+    note: "规则：量比从大到小"
+  - name: r0_rule_smallmv      # 买流通市值最小的
+    score_expr: "-X_LNMV"
+    feature_set: f158x
+    note: "规则：流通市值从小到大"
+  - name: r0_oracle_label      # 直接用未来 5 日收益排序：回测时点对齐的上界参照（不可交易）
+    score_expr: "LABEL0"
+    note: "完美预见（上界参照，仅用于核对回测时点对齐）"
+
+  # ---- 线性模型
+  - name: r0_linear
+    model:
+      class: linear
+      params: {alpha: 1.0}
+    note: "岭回归，z-score + 截断 ±5"
+
+  # ---- LightGBM
+  - name: r0_lgbm_bench        # qlib benchmarks/LightGBM 的参数（为沪深300全市场调的，这里只做对照）
+    model:
+      class: lgbm
+      num_boost_round: 1000
+      early_stopping_rounds: 50
+      params: {learning_rate: 0.0421, num_leaves: 210, max_depth: 8, colsample_bytree: 0.8879, subsample: 0.8789,
+               lambda_l1: 205.6999, lambda_l2: 580.9768}
+    note: "qlib 基准参数"
+  - name: r0_lgbm_cons          # 保守参数：小样本、强正则、慢学习率
+    model:
+      class: lgbm
+      num_boost_round: 2000
+      early_stopping_rounds: 100
+      params: {learning_rate: 0.02, num_leaves: 15, max_depth: 5, min_data_in_leaf: 100, feature_fraction: 0.7,
+               bagging_fraction: 0.8, bagging_freq: 1, lambda_l1: 1.0, lambda_l2: 10.0}
+    note: "保守参数，F158"
+  - name: r0_lgbm_cons_x        # 同上，换 F158X（加市值/换手/量比/池内排名特征）
+    model:
+      class: lgbm
+      num_boost_round: 2000
+      early_stopping_rounds: 100
+      params: {learning_rate: 0.02, num_leaves: 15, max_depth: 5, min_data_in_leaf: 100, feature_fraction: 0.7,
+               bagging_fraction: 0.8, bagging_freq: 1, lambda_l1: 1.0, lambda_l2: 10.0}
+    feature_set: f158x
+    note: "保守参数，F158X"

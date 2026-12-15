@@ -1,0 +1,33 @@
+# 构建上下文是仓库根目录（里面有十几 GB 的 data/、.venv、.git、模型产物），所以用白名单：
+# 第一行先排除一切，后面只放 Dockerfile 真正 COPY 的东西。
+# 这个文件只对同目录的 Dockerfile 生效（需要 BuildKit，Docker Desktop 默认开启）。
+**
+
+# ---- 编译 pyqlib 需要的源码 ----
+!setup.py
+!pyproject.toml
+!README.md
+!MANIFEST.in
+!LICENSE
+!qlib/**
+qlib/**/__pycache__
+qlib/**/*.pyc
+# 宿主机构建留下的二进制和 Cython 生成的中间文件：镜像里从 .pyx 重新生成
+qlib/**/*.pyd
+qlib/**/*.so
+qlib/data/_libs/*.cpp
+
+# ---- pool5d 包与配置 ----
+!pool5d/pool5d/**
+pool5d/pool5d/**/__pycache__
+pool5d/pool5d/**/*.pyc
+!pool5d/configs/**
+
+# ---- 服务代码（instance/ logs/ data/ 是运行期状态，.env 是密钥，都不能进镜像） ----
+!pool5d/pool5d_service/**
+pool5d/pool5d_service/**/__pycache__
+pool5d/pool5d_service/**/*.pyc
+pool5d/pool5d_service/instance/**
+pool5d/pool5d_service/logs/**
+pool5d/pool5d_service/data/**
+pool5d/pool5d_service/.env

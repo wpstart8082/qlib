@@ -1,0 +1,60 @@
+# pool5d 总配置：路径、数据源、时间切分、回测口径。
+# 实验专用的模型/特征配置放在同目录的其它文件里。
+
+project:
+  name: pool5d
+  # 训练标签：T+1 开盘买入、持有 5 个交易日、T+6 开盘卖出
+  label_expr: "Ref($open,-6)/Ref($open,-1)-1"
+  hold_days: 5
+
+paths:
+  repo_root: E:/AIProject/Qlib
+  # 基础数据集（只读，绝不写入）：全 tushare 官方源的前复权日线
+  base_dir: E:/AIProject/Qlib/data/mongo_extract/qlib_cn_qfq_tsofficial_20261210
+  data_root: E:/AIProject/Qlib/data/pool5d
+  # 扩展数据集 = 基础数据集镜像 + 扩展字段（circ_mv/total_mv/is_st/up_limit/down_limit/pool）
+  ext_dir: E:/AIProject/Qlib/data/pool5d/qlib_ext
+  ext_raw_dir: E:/AIProject/Qlib/data/pool5d/ext_raw
+  feature_dir: E:/AIProject/Qlib/data/pool5d/features
+  pool_dir: E:/AIProject/Qlib/data/pool5d/pool
+  outputs_dir: E:/AIProject/Qlib/pool5d/outputs
+
+tushare:
+  api_url: http://api.tushare.pro
+  env_file: E:/AIProject/TradingAgents-CN/.env
+  token_key: TUSHARE_TOKEN
+  pace: 0.3            # 两次调用的间隔秒
+  # 扩展数据补采起点（股票池 earliest 训练样本 2012 起，再往前留滚动窗口余量）
+  ext_start: "2010-01-01"
+
+# 时间切分（交易日数取自 calendars/day.txt）
+splits:
+  train_start: "2012-01-01"
+  valid1_start: "2020-01-01"   # V1：超参搜索只在这段做
+  valid2_start: "2023-01-01"   # V2：只用于复核候选
+  test_start: "2024-07-01"     # 留出测试：最终配置只评估一次
+  test_end: "2026-12-10"
+
+# 滚动训练协议
+walk_forward:
+  step_days: 63            # 每 63 个交易日重训一次
+  early_stop_months: 12    # 每次重训用最后 12 个月做早停集
+  embargo_days: 10         # 训练段与预测段之间的间隔（> 6 日标签前瞻）
+
+# 回测口径
+backtest:
+  account: 1000000
+  topk: 10
+  deal_price_field: open        # 信号 T-1，按 T 日开盘成交
+  open_cost: 0.00075            # 佣金万2.5 + 滑点万5
+  close_cost: 0.00125           # 佣金万2.5 + 印花税千0.5 + 滑点万5
+  min_cost: 5.0
+  trade_unit: 100
+  benchmark: SH000300
+  invest_ratio: 0.95
+  limit_threshold:
+    # 未复权口径比较（$open 是前复权价，raw = adj / factor）；涨跌停价缺失视为无限制
+    buy: "($up_limit > 0) & (($open / $factor) >= $up_limit * 0.999)"
+    sell: "($down_limit > 0) & (($open / $factor) <= $down_limit * 1.001)"
+
+seed: 20261211

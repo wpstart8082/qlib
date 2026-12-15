@@ -1,0 +1,20 @@
+# pool5d 评分服务直接依赖的第三方包（版本与训练/回测用的宿主机虚拟环境一致）。
+# 传递依赖的版本锁在 constraints.txt；pyqlib 不在这里装——它要从仓库源码编译，见 Dockerfile。
+fastapi==0.163.2
+uvicorn==0.56.0
+starlette==0.52.1
+pydantic==2.14.4
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.10
+pymongo==4.20.2
+psutil==7.2.2
+requests==2.34.2
+PyYAML==6.0.4
+joblib==1.6.0
+filelock==3.29.7
+numpy==2.5.5
+pandas==2.3.3
+pyarrow==23.0.1
+scipy==1.18.1
+scikit-learn==1.9.1
+xgboost==3.4.1

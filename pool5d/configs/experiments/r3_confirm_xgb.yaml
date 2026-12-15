@@ -1,0 +1,88 @@
+# R3 复核：xgb 按 V1 搜索目标排名前 5 的配置，各 3 个种子，全量数据（不抽稀）。
+# 用法：python -m pool5d run <本文件> --periods V2        只在 V2 上复核（V2 不参与搜索）
+#       python -m pool5d run <本文件> --periods V1,V2     两段都评估
+
+defaults:
+  round: R3
+  universe: u2
+  feature_set: f158x
+  target: rank
+  seeds: [0, 1, 2]
+  topk: 10
+
+experiments:
+  - name: r3c_xgb_t028
+    model:
+      class: "xgb"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        alpha: 0.235081
+        colsample_bytree: 0.825071
+        eta: 0.0182502
+        lambda: 5.89738
+        max_depth: 3
+        min_child_weight: 197.198
+        subsample: 0.681076
+    note: "V1 搜索第 1 名（试验 28）：rank_ic=0.1192 icir=0.496 年化=-10.17% 回撤=-48.84%"
+
+  - name: r3c_xgb_t025
+    model:
+      class: "xgb"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        alpha: 0.543439
+        colsample_bytree: 0.841342
+        eta: 0.0252785
+        lambda: 0.763216
+        max_depth: 3
+        min_child_weight: 180.424
+        subsample: 0.700565
+    note: "V1 搜索第 2 名（试验 25）：rank_ic=0.1184 icir=0.491 年化=-2.34% 回撤=-41.00%"
+
+  - name: r3c_xgb_t034
+    model:
+      class: "xgb"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        alpha: 0.321193
+        colsample_bytree: 0.75295
+        eta: 0.0228674
+        lambda: 22.7046
+        max_depth: 3
+        min_child_weight: 198.893
+        subsample: 0.665953
+    note: "V1 搜索第 3 名（试验 34）：rank_ic=0.1170 icir=0.485 年化=-3.41% 回撤=-47.18%"
+
+  - name: r3c_xgb_t039
+    model:
+      class: "xgb"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        alpha: 0.731182
+        colsample_bytree: 0.832938
+        eta: 0.023285
+        lambda: 15.4874
+        max_depth: 3
+        min_child_weight: 139.375
+        subsample: 0.742026
+    note: "V1 搜索第 4 名（试验 39）：rank_ic=0.1169 icir=0.482 年化=-7.61% 回撤=-47.88%"
+
+  - name: r3c_xgb_t033
+    model:
+      class: "xgb"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        alpha: 0.21434
+        colsample_bytree: 0.810016
+        eta: 0.0302885
+        lambda: 6.58254
+        max_depth: 3
+        min_child_weight: 101.539
+        subsample: 0.759173
+    note: "V1 搜索第 5 名（试验 33）：rank_ic=0.1167 icir=0.482 年化=-4.46% 回撤=-45.97%"
+

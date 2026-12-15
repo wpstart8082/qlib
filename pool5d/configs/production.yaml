@@ -1,0 +1,27 @@
+# 线上模型配置：python -m pool5d retrain / predict 默认读这一份。
+# 与 configs/experiments/final.yaml 的最终配置一致，topk 是 R5 按预先登记规则定的上线持仓数。
+
+experiment:
+  name: prod
+  round: FINAL
+  universe: u2            # 放宽训练域
+  feature_set: f158x      # Alpha158 + 池内上下文特征
+  target: rank            # 当日池内秩分位回归
+  step_days: 63           # 每 63 个交易日重训一次（与回测一致）
+  embargo_days: 10        # 训练截止到信号日往前 10 个交易日（标签在信号日前全部实现）
+  valid_months: 12        # 最后 12 个月做早停集
+  seeds: [0, 1, 2]        # 3 个种子，打分时取池内秩分位的平均
+  topk: 5                 # 建议持仓数（R5：V1+V2 平均年化最优，回撤约束全部满足）
+  model:
+    class: xgb
+    num_boost_round: 3000
+    early_stopping_rounds: 100
+    params:
+      eta: 0.0182502
+      max_depth: 3
+      min_child_weight: 197.198
+      subsample: 0.681076
+      colsample_bytree: 0.825071
+      lambda: 5.89738
+      alpha: 0.235081
+  note: "R3 搜索（V1，40 次）第 1 名 × V2 复核集成第 1；留出测试期 2024-07~2026-12 集成 IC 0.1347、年化 +1.8%"

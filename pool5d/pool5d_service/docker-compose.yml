@@ -1,0 +1,48 @@
+# pool5d 评分服务。在 pool5d/pool5d_service 目录下使用：
+#   cp .env.example .env      填好 Mongo 连接串、Tushare token、后台密码
+#   docker compose up -d --build
+#   docker compose exec pool5d-api python -m pool5d_service create-key --name tradingagents-cn
+#
+# 端口用 8010：8000 已被 kronos-api 占用。
+services:
+  pool5d-api:
+    build:
+      context: ../..                             # 仓库根目录：构建要带 qlib 源码（与 Dockerfile 开头的说明一致）
+      dockerfile: pool5d/pool5d_service/Dockerfile
+      args:
+        # 构建用的源，从 .env 读（.env.example 里已填腾讯云源；留空 = 官方源）。改了值要重新安装全部依赖
+        PIP_INDEX_URL: ${POOL5D_PIP_INDEX_URL:-}
+        DEBIAN_MIRROR: ${POOL5D_DEBIAN_MIRROR:-}
+    image: pool5d-scoring-service:latest
+    container_name: pool5d-api
+    env_file: .env
+    environment:
+      POOL5D_DATA_DIR: /data
+      POOL5D_INSTANCE_DIR: /data/db
+      POOL5D_LOG_DIR: /data/logs
+      POOL5D_MODELS_DIR: /models
+    ports:
+      - "${POOL5D_HOST_PORT:-8010}:${POOL5D_PORT:-8010}"
+    volumes:
+      - pool5d_data:/data                        # 行情窗口、数据集、特征快照、SQLite、日志
+      # 模型包只读挂载：宿主机重训（python -m pool5d retrain）后改 outputs/production/CURRENT，服务自动热加载
+      - ../outputs/production:/models:ro
+    networks:
+      - tradingagents
+    restart: unless-stopped
+    stop_grace_period: 120s                      # 让正在跑的那一次数据流水线收尾
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+volumes:
+  pool5d_data:
+
+# 加入 TradingAgents-CN 的 compose 网络：对内用服务名 mongodb 直连它的 Mongo，
+# tradingagents-backend 也用 http://pool5d-api:8010 访问本服务。网络名以 `docker network ls` 为准。
+networks:
+  tradingagents:
+    external: true
+    name: ${POOL5D_NETWORK:-tradingagents-cn_tradingagents-network}

@@ -1,0 +1,183 @@
+# R3 复核：lgbm 按 V1 搜索目标排名前 10 的配置，各 3 个种子，全量数据（不抽稀）。
+# 用法：python -m pool5d run <本文件> --periods V2        只在 V2 上复核（V2 不参与搜索）
+#       python -m pool5d run <本文件> --periods V1,V2     两段都评估
+
+defaults:
+  round: R3
+  universe: u2
+  feature_set: f158x
+  target: rank
+  seeds: [0, 1, 2]
+  topk: 10
+
+experiments:
+  - name: r3c_lgbm_t024
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.829033
+        feature_fraction: 0.768044
+        lambda_l1: 0.0376229
+        lambda_l2: 0.311277
+        learning_rate: 0.0171553
+        max_depth: 4
+        min_data_in_leaf: 79
+        num_leaves: 22
+        bagging_freq: 1
+    note: "V1 搜索第 1 名（试验 24）：rank_ic=0.1150 icir=0.474 年化=-2.56% 回撤=-46.64%"
+
+  - name: r3c_lgbm_t027
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.8155
+        feature_fraction: 0.877589
+        lambda_l1: 0.133758
+        lambda_l2: 0.327246
+        learning_rate: 0.0343514
+        max_depth: 3
+        min_data_in_leaf: 87
+        num_leaves: 17
+        bagging_freq: 1
+    note: "V1 搜索第 2 名（试验 27）：rank_ic=0.1143 icir=0.469 年化=-7.41% 回撤=-46.79%"
+
+  - name: r3c_lgbm_t026
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.76941
+        feature_fraction: 0.85249
+        lambda_l1: 0.0727279
+        lambda_l2: 0.127024
+        learning_rate: 0.0135522
+        max_depth: 3
+        min_data_in_leaf: 260
+        num_leaves: 21
+        bagging_freq: 1
+    note: "V1 搜索第 3 名（试验 26）：rank_ic=0.1142 icir=0.470 年化=-0.74% 回撤=-47.27%"
+
+  - name: r3c_lgbm_t013
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.976214
+        feature_fraction: 0.529585
+        lambda_l1: 0.0325716
+        lambda_l2: 0.532773
+        learning_rate: 0.0511395
+        max_depth: 5
+        min_data_in_leaf: 26
+        num_leaves: 43
+        bagging_freq: 1
+    note: "V1 搜索第 4 名（试验 13）：rank_ic=0.1137 icir=0.478 年化=-1.49% 回撤=-46.18%"
+
+  - name: r3c_lgbm_t030
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.771575
+        feature_fraction: 0.812603
+        lambda_l1: 0.0506946
+        lambda_l2: 0.118337
+        learning_rate: 0.0190727
+        max_depth: 3
+        min_data_in_leaf: 249
+        num_leaves: 28
+        bagging_freq: 1
+    note: "V1 搜索第 5 名（试验 30）：rank_ic=0.1135 icir=0.466 年化=-1.85% 回撤=-46.81%"
+
+  - name: r3c_lgbm_t032
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.722028
+        feature_fraction: 0.876986
+        lambda_l1: 0.0962719
+        lambda_l2: 0.163387
+        learning_rate: 0.0103275
+        max_depth: 3
+        min_data_in_leaf: 231
+        num_leaves: 13
+        bagging_freq: 1
+    note: "V1 搜索第 6 名（试验 32）：rank_ic=0.1134 icir=0.469 年化=-4.21% 回撤=-48.70%"
+
+  - name: r3c_lgbm_t023
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.775354
+        feature_fraction: 0.886977
+        lambda_l1: 0.280216
+        lambda_l2: 0.220506
+        learning_rate: 0.0164639
+        max_depth: 3
+        min_data_in_leaf: 142
+        num_leaves: 20
+        bagging_freq: 1
+    note: "V1 搜索第 7 名（试验 23）：rank_ic=0.1134 icir=0.461 年化=-5.03% 回撤=-50.59%"
+
+  - name: r3c_lgbm_t039
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.718187
+        feature_fraction: 0.82615
+        lambda_l1: 0.107498
+        lambda_l2: 0.13103
+        learning_rate: 0.0140314
+        max_depth: 3
+        min_data_in_leaf: 161
+        num_leaves: 22
+        bagging_freq: 1
+    note: "V1 搜索第 8 名（试验 39）：rank_ic=0.1133 icir=0.463 年化=-5.92% 回撤=-48.76%"
+
+  - name: r3c_lgbm_t033
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.77576
+        feature_fraction: 0.789763
+        lambda_l1: 0.0603608
+        lambda_l2: 0.137937
+        learning_rate: 0.0135079
+        max_depth: 4
+        min_data_in_leaf: 161
+        num_leaves: 17
+        bagging_freq: 1
+    note: "V1 搜索第 9 名（试验 33）：rank_ic=0.1133 icir=0.463 年化=-1.04% 回撤=-47.38%"
+
+  - name: r3c_lgbm_t036
+    model:
+      class: "lgbm"
+      num_boost_round: 3000
+      early_stopping_rounds: 100
+      params:
+        bagging_fraction: 0.723004
+        feature_fraction: 0.840681
+        lambda_l1: 0.0872336
+        lambda_l2: 0.162704
+        learning_rate: 0.0178006
+        max_depth: 4
+        min_data_in_leaf: 51
+        num_leaves: 15
+        bagging_freq: 1
+    note: "V1 搜索第 10 名（试验 36）：rank_ic=0.1131 icir=0.464 年化=-0.47% 回撤=-47.32%"
+

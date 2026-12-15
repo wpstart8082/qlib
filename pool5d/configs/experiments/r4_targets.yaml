@@ -1,0 +1,63 @@
+# R4（一）训练目标：固定 LightGBM 保守参数 + U1 + F158X，比较标签与损失函数。
+# 背景：池内 5 日收益右偏（均值高于中位数、多数下跌少数大涨），秩分位目标学到的排序主要来自识别"会跌的"，
+#       顶部只比池内均值略好。这里比较原始收益回归、面向"上涨"的二分类目标、以及分位数回归（预测条件分位数）。
+#   rank  秩分位回归（默认）    raw  原始收益回归    sign  是否高于当日池内中位数
+#   upN   5 日收益是否超过 N%（up2 / up3 / up5），直接面向"涨得多的"
+#   qNN   秩分位的条件 N% 分位数回归（LightGBM objective=quantile），按"乐观情形下的排名"排序
+# 评估口径不变：池内 Rank IC + 持仓 10 只的回测。
+
+defaults:
+  round: R4
+  universe: u1
+  feature_set: f158x
+  seeds: [0]
+  topk: 10
+
+experiments:
+  - name: r4_t_rank
+    model: &lgbm
+      class: lgbm
+      num_boost_round: 2000
+      early_stopping_rounds: 100
+      params: {learning_rate: 0.02, num_leaves: 15, max_depth: 5, min_data_in_leaf: 100, feature_fraction: 0.7,
+               bagging_fraction: 0.8, bagging_freq: 1, lambda_l1: 1.0, lambda_l2: 10.0}
+    target: rank
+    note: "秩分位回归（对照，同 r0_lgbm_cons_x）"
+  - name: r4_t_raw
+    model: *lgbm
+    target: raw
+    note: "原始 5 日收益回归"
+  - name: r4_t_sign
+    model: *lgbm
+    target: sign
+    note: "是否高于当日池内中位数（二分类）"
+  - name: r4_t_up2
+    model: *lgbm
+    target: up2
+    note: "5 日收益 > 2%（二分类）"
+  - name: r4_t_up3
+    model: *lgbm
+    target: up3
+    note: "5 日收益 > 3%（二分类）"
+  - name: r4_t_up5
+    model: *lgbm
+    target: up5
+    note: "5 日收益 > 5%（二分类）"
+  - name: r4_t_q70
+    model:
+      class: lgbm
+      num_boost_round: 2000
+      early_stopping_rounds: 100
+      params: {objective: quantile, alpha: 0.7, metric: quantile, learning_rate: 0.02, num_leaves: 15, max_depth: 5,
+               min_data_in_leaf: 100, feature_fraction: 0.7, bagging_fraction: 0.8, bagging_freq: 1, lambda_l1: 1.0, lambda_l2: 10.0}
+    target: rank
+    note: "秩分位的条件 70% 分位数回归"
+  - name: r4_t_q85
+    model:
+      class: lgbm
+      num_boost_round: 2000
+      early_stopping_rounds: 100
+      params: {objective: quantile, alpha: 0.85, metric: quantile, learning_rate: 0.02, num_leaves: 15, max_depth: 5,
+               min_data_in_leaf: 100, feature_fraction: 0.7, bagging_fraction: 0.8, bagging_freq: 1, lambda_l1: 1.0, lambda_l2: 10.0}
+    target: rank
+    note: "秩分位的条件 85% 分位数回归"

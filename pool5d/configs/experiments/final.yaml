@@ -1,0 +1,29 @@
+# 最终配置：在 V1 + V2 + 留出测试期上一次性滚动评估（留出测试期只评估这一次，之后不再调参）。
+# 用法：python -m pool5d run configs/experiments/final.yaml --periods V1,V2,TEST --include-test --workers 3 --n-jobs 6
+#       python -m pool5d report model --names final --periods V1,V2 --topk K
+defaults:
+  round: R3
+  universe: u2
+  feature_set: f158x
+  target: rank
+  seeds:
+  - 0
+  - 1
+  - 2
+  topk: 10
+experiments:
+- name: final
+  model:
+    class: xgb
+    num_boost_round: 3000
+    early_stopping_rounds: 100
+    params:
+      alpha: 0.235081
+      colsample_bytree: 0.825071
+      eta: 0.0182502
+      lambda: 5.89738
+      max_depth: 3
+      min_child_weight: 197.198
+      subsample: 0.681076
+  note: R3 按预先登记规则（V1 搜索 IC + V2 复核集成 IC）排第 1：综合 IC 0.1562，V1 搜索 IC 0.1192，V2 复核 IC
+    0.1933；两族差距在种子波动内，属弱偏好
